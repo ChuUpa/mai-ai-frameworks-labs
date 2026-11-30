@@ -1,4 +1,3 @@
-"""Метрики качества и сохранение результатов для итогового сравнения."""
 import json
 from pathlib import Path
 
@@ -12,7 +11,6 @@ RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 
 
 def classification_metrics(y_true, y_pred, y_proba):
-    """ROC-AUC — основная метрика, F1-macro, accuracy и recall по классу «опоздание»."""
     return {
         "ROC-AUC": roc_auc_score(y_true, y_proba),
         "F1-macro": f1_score(y_true, y_pred, average="macro"),
@@ -22,7 +20,6 @@ def classification_metrics(y_true, y_pred, y_proba):
 
 
 def regression_metrics(y_true, y_pred):
-    """RMSE — основная метрика, MAE и R²."""
     return {
         "RMSE": float(np.sqrt(mean_squared_error(y_true, y_pred))),
         "MAE": mean_absolute_error(y_true, y_pred),
@@ -40,17 +37,18 @@ def evaluate_regressor(model, X_test, y_test):
 
 
 def results_table(rows):
-    """rows: {название эксперимента: словарь метрик} → красивая таблица."""
     return pd.DataFrame(rows).T.round(4)
 
 
-def save_results(lab_name, classification, regression):
-    """Сохраняет метрики лабы в results/<lab_name>.json для итогового ноутбука."""
+def save_results(lab_name, classification, regression, predictions=None):
     RESULTS_DIR.mkdir(exist_ok=True)
     payload = {
         "classification": {k: {m: float(v) for m, v in d.items()} for k, d in classification.items()},
         "regression": {k: {m: float(v) for m, v in d.items()} for k, d in regression.items()},
     }
+    if predictions is not None:
+        payload["test_predictions"] = {k: np.asarray(v, dtype=float).round(6).tolist()
+                                       for k, v in predictions.items()}
     path = RESULTS_DIR / f"{lab_name}.json"
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     return path

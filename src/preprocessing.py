@@ -1,4 +1,3 @@
-"""Типовые схемы препроцессинга (переиспользуются во всех лабораторных)."""
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
@@ -6,8 +5,6 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 
 def make_preprocessor(num_cols, cat_cols, scale=False):
-    """Числовые: заполнение медианой (+ стандартизация, если scale=True).
-    Категориальные: заполнение самым частым значением + one-hot кодирование."""
     num_steps = [("impute", SimpleImputer(strategy="median"))]
     if scale:
         num_steps.append(("scale", StandardScaler()))
